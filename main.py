@@ -332,10 +332,12 @@ for bar in bars2:
              ha='center', va='bottom', fontsize=9)
 
 # Plot 2: Efficiency percentage
-bars3 = ax2.bar(sizes, efficiency_gains, color='blue', alpha=0.7)
+bars3 = ax2.bar(x, efficiency_gains, color='blue', alpha=0.7)
 ax2.set_xlabel('Number of Transactions')
 ax2.set_ylabel('Efficiency Gain (%)')
 ax2.set_title('Merkle Proof Efficiency Gain')
+ax2.set_xticks(x)
+ax2.set_xticklabels([str(s) for s in sizes])
 ax2.set_ylim(85, 100)
 ax2.grid(True, alpha=0.3)
 
