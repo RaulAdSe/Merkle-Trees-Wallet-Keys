@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crypto-tools"
+version = "0.1.0"
+description = "CLI tools for learning cryptography: Merkle trees and wallet operations"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Raul Adell", email = "rauladell@example.com"},
+]
+keywords = ["cryptography", "merkle-trees", "secp256k1", "blockchain", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Education",
+]
+dependencies = [
+    "cryptography>=42.0.0",
+    "coincurve>=18.0.0",
+    "pysha3>=1.0.2",
+    "click>=8.0.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+merkprove = "crypto_tools.merkprove:main"
+miniwallet = "crypto_tools.miniwallet:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
