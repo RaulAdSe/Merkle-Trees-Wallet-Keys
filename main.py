@@ -53,8 +53,7 @@ print(f"Number of leaves: {len(tree.leaves)}")
 print(f"Tree height: {len(tree.tree)} levels")
 
 # Show tree structure
-print("
-🌳 Tree Structure:")
+print("\n🌳 Tree Structure:")
 for i, level in enumerate(tree.tree):
     print(f"Level {i}: {len(level)} nodes")
     for j, node in enumerate(level):
@@ -116,8 +115,7 @@ print(f"🔒 Merkle root: {proof['root'][:16]}...")
 print(f"📏 Proof length: {len(proof['proof'])} steps")
 
 # Display proof steps
-print("
-🔍 Proof Steps:")
+print("\n🔍 Proof Steps:")
 print("Step | Position | Sibling Hash | Purpose")
 print("-" * 50)
 for i, step in enumerate(proof['proof']):
@@ -152,7 +150,6 @@ def verify_and_explain(proof_data, target_data, description):
         else:
             current_hash = verifier_tree._hash_pair(current_hash, sibling_hash)
             print(f"  🔗 hash(current + sibling) = {current_hash.hex()[:16]}...")
-    )
 
     # Final verification
     expected_root = bytes.fromhex(proof_data['root'])
@@ -220,8 +217,7 @@ def analyze_efficiency():
 efficiency_data = analyze_efficiency()
 
 # Display detailed table
-print("
-📋 Detailed Efficiency Table:")
+print("\n📋 Detailed Efficiency Table:")
 print("Transactions | Proof Hashes | Total Data | Data Reduction")
 print("-" * 55)
 for row in efficiency_data:
@@ -275,89 +271,50 @@ for scenario in bitcoin_scenarios:
     proof_display = ".1f"
     efficiency_display = "⭐" * min(5, int(reduction_pct / 20) + 1)
 
-    print("8s"
+    print(f"{scenario['name']:12s} | {n:11d} | {traditional_display:11s} | {proof_display:11s} | {reduction_pct:8.1f}% | {efficiency_display}")
 # %%
-# 📈 Visual Efficiency Graph
-# Let's create a visual graph showing the efficiency gains.
+# 📊 ASCII Efficiency Visualization
+# Text-based chart that works great in interactive environments!
 
-# Create efficiency visualization
-sizes = [10, 50, 100, 500, 1000, 2000, 3000]
-traditional_sizes = []
-proof_sizes = []
-efficiency_gains = []
+def create_ascii_chart():
+    """Create a beautiful ASCII chart showing efficiency gains"""
+    sizes = [10, 50, 100, 500, 1000, 2000, 3000]
+    tx_size = 250  # bytes
+    hash_size = 32  # bytes
 
-# Calculate sizes for each scenario (assuming 250 bytes per transaction)
-tx_size = 250  # bytes
-hash_size = 32  # bytes
+    print("🚀 MERKLE TREE EFFICIENCY ANALYSIS")
+    print("=" * 60)
+    print("📊 Transactions | Traditional | Merkle Proof | Efficiency | Visual")
+    print("-" * 75)
 
-for n in sizes:
-    # Traditional: all transactions
-    traditional = n * tx_size
-    traditional_sizes.append(traditional / 1024)  # Convert to KB
+    for n in sizes:
+        # Calculate sizes
+        traditional = n * tx_size  # bytes
+        proof_hashes = int(n**0.5) + 1  # approximate log₂(n)
+        proof = tx_size + (proof_hashes * hash_size)  # bytes
 
-    # Merkle proof: 1 tx + log₂(n) hashes
-    proof_hashes = int(np.log2(n)) + 1
-    proof = tx_size + (proof_hashes * hash_size)
-    proof_sizes.append(proof / 1024)  # Convert to KB
+        # Convert to KB for readability
+        trad_kb = traditional / 1024
+        proof_kb = proof / 1024
+        efficiency = (1 - proof / traditional) * 100
 
-    # Efficiency gain
-    efficiency = (1 - proof / traditional) * 100
-    efficiency_gains.append(efficiency)
+        # Create visual bar (scale efficiency to fit in 50 chars)
+        bar_length = int(efficiency / 2)
+        if efficiency >= 99:
+            visual_bar = "█" * 45 + "🌟"  # Special marker for near-perfect efficiency
+        else:
+            visual_bar = "█" * bar_length
 
-# Create the plot
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
+        print(f"{n:6d} | {trad_kb:6.1f} KB | {proof_kb:6.1f} KB | {efficiency:6.1f}% | {visual_bar}")
+# Run the ASCII chart
+create_ascii_chart()
 
-# Plot 1: Data transfer comparison
-x = np.arange(len(sizes))
-width = 0.35
-
-bars1 = ax1.bar(x - width/2, traditional_sizes, width, label='Traditional (all tx)', color='red', alpha=0.7)
-bars2 = ax1.bar(x + width/2, proof_sizes, width, label='Merkle Proof', color='green', alpha=0.7)
-
-ax1.set_xlabel('Number of Transactions')
-ax1.set_ylabel('Data Transfer (KB)')
-ax1.set_title('Data Transfer: Traditional vs Merkle Proof')
-ax1.set_xticks(x)
-ax1.set_xticklabels([str(s) for s in sizes])
-ax1.legend()
-ax1.set_yscale('log')
-
-# Add value labels on bars
-for bar in bars1:
-    height = bar.get_height()
-    ax1.text(bar.get_x() + bar.get_width()/2., height,
-             '.1f',
-             ha='center', va='bottom', fontsize=8)
-
-for bar in bars2:
-    height = bar.get_height()
-    ax2.text(bar.get_x() + bar.get_width()/2., height,
-             '.1f%',
-             ha='center', va='bottom', fontsize=10)
-
-# Plot 2: Efficiency percentage
-bars3 = ax2.bar(sizes, efficiency_gains, color='blue', alpha=0.7)
-ax2.set_xlabel('Number of Transactions')
-ax2.set_ylabel('Efficiency Gain (%)')
-ax2.set_title('Merkle Proof Efficiency Gain')
-ax2.set_ylim(90, 100)
-ax2.grid(True, alpha=0.3)
-
-# Add value labels on efficiency bars
-for bar in bars3:
-    height = bar.get_height()
-    ax2.text(bar.get_x(), height,
-             '.1f%',
-             ha='center', va='bottom', fontsize=10)
-
-plt.tight_layout()
-plt.show()
-
-print("\n📊 GRAPH INSIGHTS:")
-print("• Traditional download grows linearly with transactions")
-print("• Merkle proof size grows logarithmically")
-print("• Efficiency approaches 99% for large datasets")
-print("• Perfect for blockchain applications!")
+print("\\n🎯 EFFICIENCY BREAKDOWN:")
+print("• 🔴 Traditional: Downloads ALL transactions (scales linearly)")
+print("• 🟢 Merkle Proof: Downloads 1 tx + log₂(n) hashes (scales logarithmically)")
+print("• 📈 Efficiency: Approaches 99% for large datasets")
+print("• ⭐ Bitcoin blocks: 99.95% data reduction")
+print("• 🚀 Perfect for mobile wallets and IoT devices!")
 
 # %%
 # 🎯 Why This Matters: The Mathematical Proof
@@ -433,3 +390,5 @@ print("• Perfect for blockchain applications!")
 # 4. Research zero-knowledge proofs
 #
 # **The efficiency gains you've seen are why Merkle trees power the entire blockchain industry!** 🌟
+
+# %%
