@@ -21,18 +21,7 @@ Install
 
 ## Quick Start
 
-### 🏆 **Recommended: Cursor IDE Notebook (Best for AI Development)**
-```bash
-# Open main.py in Cursor IDE
-# Use # %% markers to create executable cells
-# AI can help you modify and understand the code better
-
-# Or run individual cells:
-source .venv/bin/activate
-python3 main.py  # Runs the entire notebook
-```
-
-### 📓 **Alternative: Jupyter Notebook**
+### Using the Interactive Notebook
 ```bash
 # Install Jupyter (optional)
 pip install jupyter
@@ -41,7 +30,7 @@ pip install jupyter
 jupyter notebook merkle_trees_tutorial.ipynb
 ```
 
-### 💻 **CLI Tool**
+### Using the CLI Tool
 ```bash
 # Activate virtual environment
 source .venv/bin/activate

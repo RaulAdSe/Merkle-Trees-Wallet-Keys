@@ -7,4 +7,3 @@ This package provides two main CLI tools:
 
 __version__ = "0.1.0"
 __author__ = "Raul Adell"
-__email__ = "rauladell@example.com"

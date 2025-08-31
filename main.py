@@ -224,95 +224,42 @@ for row in efficiency_data:
     print(f"{row['transactions']:11d} | {row['proof_hashes']:12d} | {row['total_data']:10d} | {row['reduction_pct']:13.1f}%")
 
 # %%
-# 📊 Bitcoin Block Efficiency Comparison
-# This final section compares Bitcoin block sizes with Merkle proof efficiency.
-
-# Bitcoin block size analysis
-bitcoin_scenarios = [
-    {"name": "Small Block", "transactions": 100, "avg_tx_size": 250},  # bytes
-    {"name": "Medium Block", "transactions": 500, "avg_tx_size": 250},
-    {"name": "Large Block", "transactions": 2000, "avg_tx_size": 250},
-    {"name": "Full Block", "transactions": 3000, "avg_tx_size": 250},
-]
-
-print("🚀 BITCOIN BLOCK EFFICIENCY ANALYSIS")
-print("Comparing traditional download vs Merkle proof verification\n")
-
-# Analysis table
-print("Block Type   | Transactions | Traditional | Merkle Proof | Reduction | Efficiency")
-print("-" * 75)
-
-for scenario in bitcoin_scenarios:
-    n = scenario["transactions"]
-    tx_size = scenario["avg_tx_size"]
-
-    # Calculate traditional download size
-    traditional_size = n * tx_size  # bytes
-    traditional_mb = traditional_size / (1024 * 1024)
-
-    # Calculate Merkle proof size (approximate)
-    proof_hashes = int(np.log2(n)) + 1  # ~log₂(n) proof hashes
-    hash_size = 32  # bytes per hash
-    target_tx_size = tx_size  # include target transaction
-
-    proof_size = target_tx_size + (proof_hashes * hash_size)
-    proof_kb = proof_size / 1024
-
-    # Calculate efficiency
-    reduction_pct = (1 - proof_size / traditional_size) * 100
-
-    # Format sizes
-    if traditional_mb >= 1:
-        traditional_display = ".1f"
-    else:
-        traditional_kb = traditional_size / 1024
-        traditional_display = ".0f"
-
-    proof_display = ".1f"
-    efficiency_display = "⭐" * min(5, int(reduction_pct / 20) + 1)
-
-    print(f"{scenario['name']:12s} | {n:11d} | {traditional_display:11s} | {proof_display:11s} | {reduction_pct:8.1f}% | {efficiency_display}")
-# %%
 # 📈 Visual Efficiency Graph
 # Let's create a visual graph showing the efficiency gains.
 
 # Create efficiency visualization
-sizes = [10, 50, 100, 500, 1000, 2000, 3000]
-traditional_sizes = []
-proof_sizes = []
+sizes = [2, 5, 10, 50, 100, 500, 1000, 2000, 3000]
+traditional_node_counts = []  # Number of nodes to retrieve
+proof_node_counts = []       # Number of proof hashes needed
 efficiency_gains = []
 
-# Calculate sizes for each scenario (assuming 250 bytes per transaction)
-tx_size = 250  # bytes
-hash_size = 32  # bytes
-
 for n in sizes:
-    # Traditional: all transactions
-    traditional = n * tx_size
-    traditional_sizes.append(traditional / 1024)  # Convert to KB
+    # Traditional: need ALL leaf nodes (transactions)
+    traditional_nodes = n
+    traditional_node_counts.append(traditional_nodes)
 
-    # Merkle proof: 1 tx + log₂(n) hashes
-    proof_hashes = int(np.log2(n)) + 1
-    proof = tx_size + (proof_hashes * hash_size)
-    proof_sizes.append(proof / 1024)  # Convert to KB
+    # Merkle proof: need only log₂(n) proof hashes + 1 target
+    proof_hashes = int(np.log2(n)) + 1 if n > 1 else 1
+    proof_nodes = proof_hashes  # Just the proof hashes needed
+    proof_node_counts.append(proof_nodes)
 
-    # Efficiency gain
-    efficiency = (1 - proof / traditional) * 100
+    # Efficiency: how many fewer nodes do we need?
+    efficiency = (1 - proof_nodes / traditional_nodes) * 100
     efficiency_gains.append(efficiency)
 
 # Create the plot
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
 
-# Plot 1: Data transfer comparison
+# Plot 1: Node retrieval comparison
 x = np.arange(len(sizes))
 width = 0.35
 
-bars1 = ax1.bar(x - width/2, traditional_sizes, width, label='Traditional (all tx)', color='red', alpha=0.7)
-bars2 = ax1.bar(x + width/2, proof_sizes, width, label='Merkle Proof', color='green', alpha=0.7)
+bars1 = ax1.bar(x - width/2, traditional_node_counts, width, label='Traditional (all nodes)', color='red', alpha=0.7)
+bars2 = ax1.bar(x + width/2, proof_node_counts, width, label='Merkle Proof (log n)', color='green', alpha=0.7)
 
 ax1.set_xlabel('Number of Transactions')
-ax1.set_ylabel('Data Transfer (KB)')
-ax1.set_title('Data Transfer: Traditional vs Merkle Proof')
+ax1.set_ylabel('Nodes Retrieved')
+ax1.set_title('Node Retrieval: Traditional vs Merkle Proof')
 ax1.set_xticks(x)
 ax1.set_xticklabels([str(s) for s in sizes])
 ax1.legend()
@@ -322,13 +269,13 @@ ax1.set_yscale('log')
 for bar in bars1:
     height = bar.get_height()
     ax1.text(bar.get_x() + bar.get_width()/2., height,
-             f'{height:.1f}',
+             f'{int(height)}',
              ha='center', va='bottom', fontsize=9)
 
 for bar in bars2:
     height = bar.get_height()
     ax1.text(bar.get_x() + bar.get_width()/2., height,
-             f'{height:.1f}',
+             f'{int(height)}',
              ha='center', va='bottom', fontsize=9)
 
 # Plot 2: Efficiency percentage
@@ -338,7 +285,7 @@ ax2.set_ylabel('Efficiency Gain (%)')
 ax2.set_title('Merkle Proof Efficiency Gain')
 ax2.set_xticks(x)
 ax2.set_xticklabels([str(s) for s in sizes])
-ax2.set_ylim(85, 100)
+ax2.set_ylim(0, 103)
 ax2.grid(True, alpha=0.3)
 
 # Add value labels on efficiency bars
