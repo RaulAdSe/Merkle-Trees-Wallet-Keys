@@ -379,5 +379,3 @@ print("• Perfect for blockchain applications!")
 # 4. Research zero-knowledge proofs
 #
 # **The efficiency gains you've seen are why Merkle trees power the entire blockchain industry!** 🌟
-
-# %%
